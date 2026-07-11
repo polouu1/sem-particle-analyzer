@@ -2,7 +2,7 @@
 
 Interactive desktop tool for nanoparticle size analysis of SEM (Scanning Electron Microscopy) images. Tune the segmentation live with sliders, calibrate the scale by drawing a line over the micrograph's own scale bar, and export publication-ready histograms, overlay images and CSV data.
 
-![Size distribution histogram with Gaussian fit](docs/histogram.png)
+![SEM Nano-Analyzer main window](docs/calibration-after.png)
 
 ## Features
 
@@ -21,6 +21,12 @@ Interactive desktop tool for nanoparticle size analysis of SEM (Scanning Electro
 - *Irregular / Agglomerated* — reports max/min Feret-style lengths from the minimum-area bounding rectangle.
 
 **Interactive calibration** — click *Draw Calibration Line*, drag a line along the scale bar printed on the micrograph, type its real value (nm/µm/mm), and the pixel-to-unit conversion is set. The instrument info bar below the line is cropped automatically so it can't contaminate the analysis.
+
+| 1. Before calibration (default scale) | 2. Drawing the line over the scale bar | 3. After: real units everywhere |
+|---|---|---|
+| ![Before calibration](docs/calibration-before.png) | ![Drawing the calibration line](docs/calibration-drawing.png) | ![After calibration](docs/calibration-after.png) |
+
+The pixel length of the drawn line is filled in automatically (*Reference line length*); you only type what the scale bar says (e.g. *1 µm*), and every measurement, histogram and CSV column switches to real units instantly.
 
 **Manual measurements** — drag a line across any feature to measure it directly; manual values are labeled on the image and included in the statistics. *Undo Last Line* removes the most recent one, *Clear All* wipes them.
 
