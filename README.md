@@ -1,52 +1,47 @@
-# SEM Particle Size Analyzer
+# SEM Nano-Analyzer
 
-A desktop tool for automated nanoparticle size analysis of SEM (Scanning Electron Microscopy) images. Built for materials-science workflows where you need publication-ready size-distribution figures and statistics straight from raw micrographs.
+Interactive desktop tool for nanoparticle size analysis of SEM (Scanning Electron Microscopy) images. Tune the segmentation live with sliders, calibrate the scale by drawing a line over the micrograph's own scale bar, and export publication-ready histograms, overlay images and CSV data.
 
 ![Size distribution histogram with Gaussian fit](docs/histogram.png)
 
-## What it does
+## Features
 
-1. **Automatic scale-bar detection** — locates the instrument info bar at the bottom of the micrograph and measures the scale bar in pixels, so the nm/px calibration requires no manual clicking (you only type the scale-bar length, e.g. 200 nm).
-2. **Particle detection** — a Hough circle transform tuned automatically from a distance-transform estimate of the typical particle radius, followed by filtering of overlapping detections.
-3. **Statistics** — per-particle diameter list, binned size distribution, and a Gaussian fit (μ, σ) of the histogram.
-4. **Publication-quality output** — single-column (~89 mm) figures at 600 dpi (PNG/PDF/TIFF) with journal-style tick/axis settings, plus a full Excel report (particle list, distribution table, summary statistics).
+**Live, slider-driven segmentation** — every control re-runs the pipeline instantly, so you see the effect on the detection overlay in real time:
 
-![Detection overlay](docs/detection.png)
+- **Contrast (CLAHE)** — adaptive histogram equalization that recovers particles hiding in shadowed regions.
+- **B/W Balance (Threshold)** — sets the binarization point for exact particle/background separation.
+- **Separation (watershed)** — splits touching or overlapping particles that would otherwise be detected as one blob, using a distance-transform-seeded watershed.
+- **Wrap Strength** — controls how tightly the final contour hugs each particle (tight outline vs. a looser surrounding ring).
+- **Min. Area** — filters out detections below a size floor, useful when particles range over e.g. 100-1000 nm and only part of that range should count.
+- **Min. Circularity** — keeps only shapes close to a circle (4πA/P²), rejecting debris and merged clusters.
+
+**Two measurement modes:**
+
+- *Spherical / Circular* — reports the area-equivalent diameter.
+- *Irregular / Agglomerated* — reports max/min Feret-style lengths from the minimum-area bounding rectangle.
+
+**Interactive calibration** — click *Draw Calibration Line*, drag a line along the scale bar printed on the micrograph, type its real value (nm/µm/mm), and the pixel-to-unit conversion is set. The instrument info bar below the line is cropped automatically so it can't contaminate the analysis.
+
+**Manual measurements** — drag a line across any feature to measure it directly; manual values are labeled on the image and included in the statistics. *Undo Last Line* removes the most recent one, *Clear All* wipes them.
+
+**Statistics & export:**
+
+- Histogram with automatic bin selection (Sturges, capped) and a Gaussian fit (μ, σ), plus a summary box (mean, std. dev., min/max, N).
+- **Save CSV** — full per-particle table (diameter, short side, circularity, auto/manual), so you can build your own plots in any tool.
+- **Save Image** — the color-mapped detection overlay.
+- **Save Histogram** — just the distribution panel, at the configured DPI.
+- **Figure Size panel** — set exact width/height (inches) and DPI to match the aspect-ratio requirements of your target journal or thesis template, and lock the canvas to those pixel dimensions.
 
 ## Usage
 
-**GUI application:**
-
-```
-python sem_analiz_app.py
-```
-
-Select an image → enter the scale-bar length in nm → *Analyze*. Tabs show the histogram, a detection-overlay image for visual QA, and a text summary. *Save results* writes the figures and the Excel report.
-
-**Command line / batch:**
-
-```
-python sem_boyut_analizi.py path/to/image.tif 200
-```
-
-**Headless self-test** (runs the full pipeline without opening a window):
-
-```
-python sem_analiz_app.py --selftest path/to/image.tif
-```
-
-## Installation
-
 ```
 pip install -r requirements.txt
+python sem_analyzer.py
 ```
 
 Requires Python 3.9+.
 
-## Notes
-
-- The UI language is Turkish (the tool was built for my own thesis lab work); the analysis engine (`sem_boyut_analizi.py`) is importable as a module and fully separable from the GUI.
-- Detection is optimized for roughly spherical, well-separated nanoparticles on a darker substrate. Heavily agglomerated samples will need parameter tweaks.
+Typical workflow: **Open Image** → adjust *Contrast* / *Threshold* until particles are cleanly selected → raise *Separation* if touching particles merge → set *Min. Area* / *Min. Circularity* to reject noise → **Draw Calibration Line** over the scale bar and enter its real length → export CSV / image / histogram.
 
 ## License
 

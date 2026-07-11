@@ -3,4 +3,4 @@ opencv-python
 pandas
 scipy
 matplotlib
-openpyxl
+PyQt5
